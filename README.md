@@ -2,7 +2,7 @@
 
 Sistema de procesamiento por lotes distribuido y tolerante a fallos con **Flask**, **Redis** y **Kubernetes**. Compara ejecución secuencial frente a ejecución distribuida Master-Worker con medición de consolidado, tiempos, escalabilidad y recuperación ante fallos.
 
-> **Descripción corta para GitHub:**  
+> **Descripción corta**  
 > Plataforma batch con Master Flask, Redis y N Workers en Kubernetes. Chunking de 50, toma atómica (`BRPOPLPUSH`), idempotencia (`HSETNX`), Janitor de recuperación, benchmarks P=1 vs P=4 y prueba de caída de Pod en vivo.
 
 ---
@@ -17,7 +17,7 @@ Abre VS Code en `C:\Users\Oxi_diana1\Desktop\plataforma-batch` y confirma **Dock
 
 ---
 
-## FASE 0: Limpiar todo para demostrar desde cero (~1 min)
+## FASE 0: Limpiar todo para demostrar desde cero
 
 En **Terminal 2** (dentro de `plataforma-batch`):
 
@@ -34,7 +34,7 @@ docker images | Select-String "batch"
 
 ---
 
-## FASE 1: Arquitectura y puntos clave del código (1–2 min)
+## FASE 1: Arquitectura y puntos clave del código
 
 En `app.py`:
 1. **3 modos:** `modo_secuencial`, `modo_master`, `modo_worker`.
@@ -47,7 +47,7 @@ En `k8s.yaml`: **6 recursos separados por `---`** (`ConfigMap` con `REDIS_HOST=r
 
 ---
 
-## FASE 2: Despliegue desde cero en Kubernetes (1–2 min)
+## FASE 2: Despliegue desde cero en Kubernetes
 
 En **Terminal 2**:
 
@@ -90,7 +90,7 @@ Forwarding from 127.0.0.1:5000 -> 5000
 
 ---
 
-## FASE 4: Corrida comparativa P = 1 vs P = 4 (3–4 min)
+## FASE 4: Corrida comparativa P = 1 vs P = 4
 
 ### 4.1 Prueba con P = 1 (1 réplica)
 
@@ -101,7 +101,7 @@ kubectl get pods -l app=worker
 Invoke-RestMethod -Method Post -Uri http://localhost:5000/procesar -ContentType "application/json" -Body '{"n":10000}'
 ```
 
-Referencia (~35 s):
+Referencia :
 
 ```text
 consolidado      n tiempo_seg
@@ -121,7 +121,7 @@ kubectl get pods -l app=worker
 Invoke-RestMethod -Method Post -Uri http://localhost:5000/procesar -ContentType "application/json" -Body '{"n":10000}'
 ```
 
-Referencia (~16 s):
+Referencia:
 
 ```text
 consolidado      n tiempo_seg
@@ -133,7 +133,7 @@ Mismo consolidado (`2,374,820,098`); Speedup **2.20×**, eficiencia **55%** (con
 
 ---
 
-## FASE 5: Prueba de tolerancia a fallos en vivo (2 min)
+## FASE 5: Prueba de tolerancia a fallos en vivo
 
 En **Terminal 2**, lanza un lote de `30,000`:
 
@@ -165,7 +165,7 @@ Consolidado idéntico al secuencial (`python app.py secuencial 30000` da `7,124,
 
 ---
 
-## FASE 6: Conclusiones (1 min)
+## FASE 6: Conclusiones
 
 - **Correctitud y confiabilidad:** `BRPOPLPUSH`, `HSETNX` y el Janitor garantizan cero pérdidas ni duplicados ante caídas de Pods.
 - **Rendimiento:** el chunking de 50 redujo el overhead de Redis (de ~52 s a ~35 s con `P=1`).
